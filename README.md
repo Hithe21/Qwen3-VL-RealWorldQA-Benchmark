@@ -156,3 +156,41 @@ The detailed methodology, hardware information, results, error-category analysis
 ---
 
 **Project status:** Qwen3-VL 8B full benchmark completed. Further model evaluation and comparison are planned.
+## 9. Qwen3-VL Model Comparison
+
+Both Qwen3-VL models were evaluated on the same RealWorldQA test split containing 765 samples, using the same Ollama-based evaluation methodology.
+
+### Benchmark Results
+
+| Metric | Qwen3-VL 4B | Qwen3-VL 8B |
+|---|---:|---:|
+| Total Samples | 765 | 765 |
+| Successful Inferences | 764 | 765 |
+| Failed Inferences | 1 | 0 |
+| Correct Answers | 521 | 537 |
+| Incorrect Answers | 243 | 228 |
+| Accuracy | 68.19% | 70.20% |
+| Average Inference Time | 28.47 sec | 15.88 sec |
+
+### Key Observations
+
+- Qwen3-VL 8B achieved 70.20% accuracy, compared with 68.19% for the 4B model.
+- The 8B model achieved approximately 2.01 percentage points higher accuracy.
+- The 8B model also recorded a lower average inference time in this experiment.
+- The 4B benchmark had one failed inference, while all 765 samples were successfully processed by the 8B model.
+
+### Result Files
+
+**Qwen3-VL 4B**
+- `results/qwen3vl_realworldqa_4b.csv`
+- `results/qwen3vl_realworldqa_4b.jsonl`
+- `reports/benchmark_report_4b.md`
+
+**Qwen3-VL 8B**
+- `results/qwen3vl_realworldqa_full.csv`
+- `results/qwen3vl_realworldqa_full.jsonl`
+- `reports/benchmark_report_8b.md`
+
+### Comparison Conclusion
+
+In this experiment, Qwen3-VL 8B outperformed Qwen3-VL 4B in both measured accuracy and average inference time. These findings are specific to the tested hardware, Ollama runtime and benchmark configuration.
