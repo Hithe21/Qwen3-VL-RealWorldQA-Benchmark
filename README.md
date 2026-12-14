@@ -1,196 +1,306 @@
-# Qwen3-VL RealWorldQA Benchmark
+# Vision-Language Model Benchmark: RealWorldQA
 
-A local benchmarking project evaluating the visual question-answering performance of Qwen3-VL models using Ollama and the RealWorldQA test dataset.
+A local benchmarking project evaluating the visual question-answering (VQA) performance of Qwen3-VL and Gemma 4 models using Ollama and the RealWorldQA test dataset.
 
-## Project Overview
+## 1. Project Overview
 
-This project evaluates a locally running vision-language model (VLM) on image-based reasoning questions. The benchmark uses the Hugging Face RealWorldQA test split and the Ollama API for model inference.
+This project evaluates locally running vision-language models (VLMs) on real-world image-based questions. The experiments use the `xai-org/RealworldQA` dataset from Hugging Face, specifically its test split containing 765 samples.
 
-The first completed experiment evaluates:
+The primary objectives are to:
 
-- **Model:** Qwen3-VL 8B
-- **Ollama model tag:** `qwen3-vl:8b-instruct-q4_K_M`
-- **Dataset:** `xai-org/RealworldQA`
-- **Split:** `test`
-- **Total samples:** 765
+- Evaluate VLM accuracy on real-world visual question-answering tasks.
+- Compare different model sizes and architectures.
+- Measure local inference performance.
+- Analyse model predictions and identify visual reasoning limitations.
+- Evaluate models using a consistent dataset and document the experimental configurations.
 
-This is an Ollama-based adaptation using the Hugging Face dataset. It is not a reproduction of the official OpenCompass or vLLM evaluation pipeline.
+### Models Evaluated
 
-## 8B Benchmark Results
+| Model | Ollama Model Tag |
+|---|---|
+| Qwen3-VL 4B | `qwen3-vl:4b` |
+| Qwen3-VL 8B | `qwen3-vl:8b-instruct-q4_K_M` |
+| Gemma 4 12B | `gemma4:12b` |
 
-| Metric | Result |
-|---|---:|
+All three experiments processed the same 765 RealWorldQA test samples.
+
+**Important:** These are local Ollama-based evaluations using the Hugging Face dataset. They are not official reproductions of the benchmark evaluation pipelines used in the respective model research papers.
+
+## 2. Benchmark Dataset
+
+| Parameter | Details |
+|---|---|
+| Dataset | RealWorldQA |
+| Hugging Face repository | `xai-org/RealworldQA` |
+| Split | `test` |
 | Total samples | 765 |
-| Successful inferences | 765 |
-| Correct predictions | 537 |
-| Incorrect predictions | 228 |
+| Task | Visual Question Answering |
+| Runtime | Ollama |
+
+Dataset reference: https://huggingface.co/datasets/xai-org/RealworldQA
+
+The dataset images are stored locally for evaluation and are not included in this repository.
+
+## 3. Overall Benchmark Results
+
+The following table summarises the results obtained from the three local experiments.
+
+| Metric | Qwen3-VL 4B | Qwen3-VL 8B | Gemma 4 12B |
+|---|---:|---:|---:|
+| Total samples | 765 | 765 | 765 |
+| Successful inferences | 764 | 765 | 765 |
+| Failed inferences | 1 | 0 | 0 |
+| Correct answers | 521 | 537 | 490 |
+| Incorrect answers | 243 | 228 | 275 |
+| Accuracy | **68.19%** | **70.20%** | **64.05%** |
+| Average inference time | 28.47 sec | 15.88 sec | 6.60 sec |
+
+### Key Observations
+
+- Qwen3-VL 8B achieved the highest measured accuracy at 70.20%.
+- Qwen3-VL 4B achieved 68.19% accuracy.
+- Gemma 4 12B achieved 64.05% accuracy and successfully processed all 765 samples.
+- Gemma 4 12B recorded the lowest measured average inference time at 6.60 seconds per sample.
+- Qwen3-VL 8B achieved approximately 2.01 percentage points higher accuracy than Qwen3-VL 4B.
+
+These observations apply to the tested local configurations. Differences in model architecture, prompts, inference settings and evaluation implementations should be considered when interpreting the results. In particular, the inference times are measurements from individual runs, not controlled hardware-independent speed comparisons.
+
+## 4. Individual Model Results
+
+### 4.1 Qwen3-VL 8B
+
+| Parameter | Configuration |
+|---|---|
+| Model | Qwen3-VL 8B |
+| Ollama tag | `qwen3-vl:8b-instruct-q4_K_M` |
+| Quantization | Q4_K_M |
+| Runtime | Ollama |
+| Dataset | RealWorldQA |
+| Split | `test` |
+| Total samples | 765 |
+| Correct answers | 537 |
+| Incorrect answers | 228 |
 | Failed inferences | 0 |
-| Accuracy | **70.2%** |
+| Accuracy | **70.20%** |
 | Average inference time | **15.88 seconds** |
 
-## Hardware and Software
+### 4.2 Qwen3-VL 4B
 
-The benchmark was run locally on a Windows laptop with:
+| Parameter | Configuration |
+|---|---|
+| Model | Qwen3-VL 4B |
+| Ollama tag | `qwen3-vl:4b` |
+| Runtime | Ollama |
+| Dataset | RealWorldQA |
+| Split | `test` |
+| Total samples | 765 |
+| Successful inferences | 764 |
+| Correct answers | 521 |
+| Incorrect answers | 243 |
+| Failed inferences | 1 |
+| Accuracy | **68.19%** |
+| Average inference time | **28.47 seconds** |
 
-- NVIDIA GeForce RTX 4050 Laptop GPU (6 GB VRAM)
-- Intel Core i5-12450HX processor
-- Approximately 16 GB system RAM
-- Python 3.10.11
-- Ollama
-- Qwen3-VL 8B quantized model (`Q4_K_M`)
+### 4.3 Gemma 4 12B
 
-Inference performance depends on hardware, model configuration, memory availability and system conditions.
+| Parameter | Configuration |
+|---|---|
+| Model | Gemma 4 12B |
+| Ollama tag | `gemma4:12b` |
+| Parameters | 11.9B |
+| Quantization | Q4_K_M |
+| Runtime | Ollama |
+| Dataset | RealWorldQA |
+| Split | `test` |
+| Total samples | 765 |
+| Successful inferences | 765 |
+| Correct answers | 490 |
+| Incorrect answers | 275 |
+| Failed inferences | 0 |
+| Accuracy | **64.05%** |
+| Average inference time | **6.60 seconds** |
+| Thinking | Disabled |
+| Temperature | 0 |
 
-## Repository Structure
+## 5. Hardware and Software Environment
+
+The experiments were conducted locally on the following laptop configuration:
+
+| Component | Configuration |
+|---|---|
+| GPU | NVIDIA GeForce RTX 4050 Laptop GPU |
+| GPU Memory | Approximately 6 GB VRAM |
+| CPU | Intel Core i5-12450HX |
+| System RAM | Approximately 16 GB |
+| Operating System | Windows |
+| Python | 3.10.11 |
+| Model Runtime | Ollama |
+
+Inference performance may vary depending on GPU memory availability, model quantization, runtime configuration, context length and other system conditions.
+
+## 6. Evaluation Methodology
+
+The benchmark uses rule-based answer matching to compare model predictions against the dataset's expected answers.
+
+The scoring approach includes:
+
+- **Multiple-choice answers:** Compares the predicted answer prefix with the expected option.
+- **Yes/No answers:** Compares the initial Yes or No response.
+- **Other answers:** Uses normalized text matching, including lowercasing, punctuation handling and whitespace normalization.
+
+The Gemma 4 experiment uses normalized exact matching or answer-prefix matching, depending on the answer type.
+
+### Important Evaluation Limitations
+
+- This is not semantic evaluation.
+- Equivalent answers expressed using different wording may be marked incorrect.
+- The experiments use local Ollama implementations rather than official evaluation pipelines.
+- The model prompts and inference configurations should be considered when interpreting cross-model differences.
+- Accuracy results should not be treated as official published model benchmark scores.
+
+## 7. Repository Structure
 
 ```text
 Qwen3-VL-RealWorldQA-Benchmark/
 │
 ├── reports/
-│   └── benchmark_report_8b.md
+│   ├── benchmark_report_8b.md
+│   ├── benchmark_report_4b.md
+│   └── benchmark_report_gemma4_12b.md
 │
 ├── results/
 │   ├── qwen3vl_realworldqa_full.csv
 │   ├── qwen3vl_realworldqa_full.jsonl
-│   └── qwen3vl_realworldqa_incorrect.csv
+│   ├── qwen3vl_realworldqa_incorrect.csv
+│   ├── qwen3vl_realworldqa_4b.csv
+│   ├── qwen3vl_realworldqa_4b.jsonl
+│   ├── gemma4_12b_realworldqa.csv
+│   └── gemma4_12b_realworldqa.jsonl
 │
 ├── scripts/
 │   ├── benchmark_qwen_ollama.py
-│   └── benchmark_qwen_ollama_full.py
+│   ├── benchmark_qwen_ollama_full.py
+│   └── benchmark_gemma4_ollama.py
 │
 ├── .gitignore
 ├── README.md
 └── requirements.txt
 ```
 
-## Installation
+## 8. Installation and Setup
 
-### 1. Clone the repository
+### 8.1 Clone the Repository
 
 ```powershell
 git clone https://github.com/Hithe21/Qwen3-VL-RealWorldQA-Benchmark.git
+
 cd Qwen3-VL-RealWorldQA-Benchmark
 ```
 
-### 2. Install Python dependencies
+### 8.2 Install Python Dependencies
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 3. Install and start Ollama
+### 8.3 Install Ollama
 
-Install Ollama from:
+Download and install Ollama:
 
 https://ollama.com/
 
-Pull the model:
+Ensure that Ollama is running before starting an evaluation.
+
+### 8.4 Download the Required Model
+
+For Qwen3-VL 4B:
+
+```powershell
+ollama pull qwen3-vl:4b
+```
+
+For Qwen3-VL 8B:
 
 ```powershell
 ollama pull qwen3-vl:8b-instruct-q4_K_M
 ```
 
-Ensure Ollama is running before starting the benchmark.
+For Gemma 4 12B:
 
-## Running the Benchmark
+```powershell
+ollama pull gemma4:12b
+```
 
-Run the 20-sample pilot:
+The model being evaluated must be available locally in Ollama.
+
+**Dataset requirement:** The benchmark scripts also require access to the RealWorldQA test dataset and its corresponding local images. The dataset images are not distributed through this repository.
+
+## 9. Running the Benchmark
+
+### Qwen3-VL 4B / Pilot
 
 ```powershell
 python .\scripts\benchmark_qwen_ollama.py
 ```
 
-Run the full benchmark:
+### Qwen3-VL 8B / Full Benchmark
 
 ```powershell
 python .\scripts\benchmark_qwen_ollama_full.py
 ```
 
-The full benchmark script supports checkpointing and resuming completed samples. It saves results during execution.
+### Gemma 4 12B
 
-## Evaluation Method
+```powershell
+python .\scripts\benchmark_gemma4_ollama.py
+```
 
-The benchmark uses rule-based answer matching:
+The full evaluation scripts support saving progress and resuming completed samples through checkpoint files.
 
-- Multiple-choice answers (A–D): compares the predicted answer prefix.
-- Yes/No answers: compares the initial Yes or No response.
-- Other answers: uses normalized exact text matching after lowercasing, punctuation removal and whitespace normalization.
+Refer to the individual scripts and reports for their specific configuration and output details.
 
-This is not semantic evaluation. Equivalent free-text answers may be marked incorrect if their normalized text differs.
+## 10. Results and Reports
 
-## Results and Analysis
+The `results/` directory contains the structured predictions and evaluation outputs.
 
-The `results/` directory contains:
+- **CSV files:** Per-sample predictions, expected answers and evaluation results.
+- **JSONL files:** Detailed records and checkpoint data from benchmark execution.
+- **Incorrect predictions CSV:** Incorrectly evaluated Qwen3-VL 8B samples for further analysis.
 
-- **Full CSV:** structured benchmark predictions and metrics for each sample.
-- **JSONL checkpoint:** records saved incrementally during inference.
-- **Incorrect predictions CSV:** the 228 incorrectly evaluated samples for further analysis.
+The `reports/` directory contains individual model reports documenting configurations, methodology, results and limitations.
 
-The detailed methodology, hardware information, results, error-category analysis, limitations and references are documented in:
+| Model | Detailed Report |
+|---|---|
+| Qwen3-VL 8B | `reports/benchmark_report_8b.md` |
+| Qwen3-VL 4B | `reports/benchmark_report_4b.md` |
+| Gemma 4 12B | `reports/benchmark_report_gemma4_12b.md` |
 
-`reports/benchmark_report_8b.md`
+## 11. Limitations
 
-## Limitations
+- Results depend on the selected model version, quantization and Ollama runtime.
+- Rule-based scoring does not fully measure semantic correctness.
+- Model prompts and inference configurations may differ between experiments.
+- Inference times are hardware- and system-dependent.
+- Dataset images are not included in the repository.
+- These experiments are local evaluations, not official benchmark reproductions.
+- Cross-model conclusions should be interpreted in the context of the experimental configurations.
 
-- Results are specific to the selected model tag, quantization and Ollama runtime.
-- Rule-based scoring does not measure semantic equivalence.
-- Inference time varies with hardware utilization and system conditions.
-- Dataset images are not included in this repository.
-- This implementation should not be interpreted as an official benchmark reproduction.
+## 12. Future Work
 
-## Planned Work
-
-1. Evaluate Qwen3-VL 4B using a comparable evaluation protocol.
-2. Compare 4B and 8B accuracy and inference performance.
-3. Evaluate selected Gemma vision-language models.
-4. Analyse incorrect predictions and visual reasoning limitations.
-5. Consolidate the experiments into a comparative report.
+1. Review and analyse incorrect predictions across the evaluated models.
+2. Investigate differences in visual reasoning and question-answering performance.
+3. Explore additional VQA benchmarks and evaluation datasets.
+4. Evaluate further vision-language models where hardware resources permit.
+5. Improve evaluation consistency and investigate semantic answer scoring.
+6. Consolidate the findings into a detailed comparative analysis.
 
 ## References
 
-- [Qwen3-VL GitHub Repository](https://github.com/QwenLM/Qwen3-VL)
 - [RealWorldQA Dataset](https://huggingface.co/datasets/xai-org/RealworldQA)
+- [Qwen3-VL GitHub Repository](https://github.com/QwenLM/Qwen3-VL)
 - [Ollama Documentation](https://docs.ollama.com/)
 - [Hugging Face Datasets Documentation](https://huggingface.co/docs/datasets)
 
 ---
 
-**Project status:** Qwen3-VL 8B full benchmark completed. Further model evaluation and comparison are planned.
-## 9. Qwen3-VL Model Comparison
-
-Both Qwen3-VL models were evaluated on the same RealWorldQA test split containing 765 samples, using the same Ollama-based evaluation methodology.
-
-### Benchmark Results
-
-| Metric | Qwen3-VL 4B | Qwen3-VL 8B |
-|---|---:|---:|
-| Total Samples | 765 | 765 |
-| Successful Inferences | 764 | 765 |
-| Failed Inferences | 1 | 0 |
-| Correct Answers | 521 | 537 |
-| Incorrect Answers | 243 | 228 |
-| Accuracy | 68.19% | 70.20% |
-| Average Inference Time | 28.47 sec | 15.88 sec |
-
-### Key Observations
-
-- Qwen3-VL 8B achieved 70.20% accuracy, compared with 68.19% for the 4B model.
-- The 8B model achieved approximately 2.01 percentage points higher accuracy.
-- The 8B model also recorded a lower average inference time in this experiment.
-- The 4B benchmark had one failed inference, while all 765 samples were successfully processed by the 8B model.
-
-### Result Files
-
-**Qwen3-VL 4B**
-- `results/qwen3vl_realworldqa_4b.csv`
-- `results/qwen3vl_realworldqa_4b.jsonl`
-- `reports/benchmark_report_4b.md`
-
-**Qwen3-VL 8B**
-- `results/qwen3vl_realworldqa_full.csv`
-- `results/qwen3vl_realworldqa_full.jsonl`
-- `reports/benchmark_report_8b.md`
-
-### Comparison Conclusion
-
-In this experiment, Qwen3-VL 8B outperformed Qwen3-VL 4B in both measured accuracy and average inference time. These findings are specific to the tested hardware, Ollama runtime and benchmark configuration.
+**Project Status:** Qwen3-VL 4B, Qwen3-VL 8B and Gemma 4 12B local RealWorldQA evaluations completed. Comparative analysis and further VQA experimentation are planned.
