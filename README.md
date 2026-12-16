@@ -1,6 +1,6 @@
 # Vision-Language Model Benchmark: RealWorldQA
 
-A local benchmarking project evaluating the visual question-answering (VQA) performance of Qwen3-VL and Gemma 4 models using Ollama and the RealWorldQA test dataset.
+A local benchmarking project evaluating the visual question-answering (VQA) performance of Qwen3-VL, Gemma 4, and SmolVLM2 models using Ollama and the RealWorldQA test dataset.
 
 ## 1. Project Overview
 
@@ -22,8 +22,9 @@ The primary objectives are to:
 | Qwen3-VL 8B | `qwen3-vl:8b-instruct-q4_K_M` |
 | Gemma 4 12B | `gemma4:12b` |
 | Gemma 4 E4B | `gemma4:e4b` |
+| SmolVLM2 2.2B | `hf.co/ggml-org/SmolVLM2-2.2B-Instruct-GGUF:Q4_K_M` |
 
-All four experiments processed 765 RealWorldQA test samples. The Gemma 4 E4B experiment successfully processed all 765 samples.
+All five experiments processed the complete 765-sample RealWorldQA test split. The Qwen3-VL 4B experiment had one failed inference; the other four experiments completed all samples successfully.
 
 **Important:** These are local Ollama-based evaluations using the Hugging Face dataset. They are not official reproductions of the benchmark evaluation pipelines used in the respective model research papers.
 
@@ -44,25 +45,26 @@ The dataset images are stored locally for evaluation and are not included in thi
 
 ## 3. Overall Benchmark Results
 
-The following table summarises the results obtained from the four local experiments.
+The following table summarises the results obtained from the five local experiments.
 
-| Metric | Qwen3-VL 4B | Qwen3-VL 8B | Gemma 4 12B | Gemma 4 E4B |
-|---|---:|---:|---:|---:|
-| Total samples | 765 | 765 | 765 | 765 |
-| Successful inferences | 764 | 765 | 765 | 765 |
-| Failed inferences | 1 | 0 | 0 | 0 |
-| Correct answers | 521 | 537 | 490 | 417 |
-| Incorrect answers | 243 | 228 | 275 | 348 |
-| Accuracy | **68.19%** | **70.20%** | **64.05%** | **54.51%** |
-| Average inference time | 28.47 sec | 15.88 sec | 6.60 sec | 3.42 sec |
+| Metric | Qwen3-VL 4B | Qwen3-VL 8B | Gemma 4 12B | Gemma 4 E4B | SmolVLM2 2.2B |
+|---|---:|---:|---:|---:|---:|
+| Total samples | 765 | 765 | 765 | 765 | 765 |
+| Successful inferences | 764 | 765 | 765 | 765 | 765 |
+| Failed inferences | 1 | 0 | 0 | 0 | 0 |
+| Correct answers | 521 | 537 | 490 | 417 | 448 |
+| Incorrect answers | 243 | 228 | 275 | 348 | 317 |
+| Accuracy | **68.19%** | **70.20%** | **64.05%** | **54.51%** | **58.56%** |
+| Average inference time | 28.47 sec | 15.88 sec | 6.60 sec | 3.42 sec | 3.06 sec |
 
 ### Key Observations
 
 - Qwen3-VL 8B achieved the highest measured accuracy at 70.20%.
 - Qwen3-VL 4B achieved 68.19% accuracy.
 - Gemma 4 12B achieved 64.05% accuracy.
+- SmolVLM2 2.2B achieved 58.56% accuracy, with an average inference time of 3.06 seconds per sample.
 - Gemma 4 E4B achieved 54.51% accuracy, with an average inference time of 3.42 seconds per sample.
-- Among the four tested configurations, Gemma 4 E4B recorded the lowest average inference time.
+- Among the five tested configurations, SmolVLM2 2.2B recorded the lowest average inference time.
 
 These observations apply to the tested local configurations. Differences in model architecture, prompts, inference settings and evaluation implementations should be considered when interpreting the results. Inference times are measurements from individual runs, not controlled hardware-independent speed comparisons.
 
@@ -144,6 +146,33 @@ Detailed Gemma 4 E4B results:
 
 The Gemma 4 E4B evaluation used the existing Qwen RealWorldQA question and image mapping with Ollama. It is a local evaluation, not an official benchmark reproduction.
 
+### 4.5 SmolVLM2 2.2B
+
+| Parameter | Configuration |
+|---|---|
+| Model | SmolVLM2 2.2B Instruct |
+| Ollama model identifier | `hf.co/ggml-org/SmolVLM2-2.2B-Instruct-GGUF:Q4_K_M` |
+| Quantization | Q4_K_M |
+| Runtime | Ollama |
+| Dataset | RealWorldQA |
+| Split | `test` |
+| Total samples | 765 |
+| Correct answers | 448 |
+| Incorrect answers | 317 |
+| Failed inferences | 0 |
+| Accuracy | **58.56%** |
+| Average inference time | **3.06 seconds** |
+| Temperature | 0 |
+| Scoring | Normalized exact match or answer prefix |
+
+Detailed SmolVLM2 2.2B results:
+
+- Report: `reports/benchmark_report_smolvlm2_2b.md`
+- CSV results: `results/smolvlm2_2b_realworldqa/benchmark_results.csv`
+- JSONL results: `results/smolvlm2_2b_realworldqa/benchmark_results.jsonl`
+
+The SmolVLM2 evaluation reused the existing RealWorldQA question and image mapping. All 765 samples completed successfully using the local Ollama inference pipeline.
+
 ## 5. Repository Structure
 
 ```text
@@ -153,10 +182,15 @@ Qwen3-VL-RealWorldQA-Benchmark/
 │   ├── benchmark_report_4b.md
 │   ├── benchmark_report_8b.md
 │   ├── benchmark_report_gemma4_12b.md
-│   └── benchmark_report_gemma4_e4b.md
+│   ├── benchmark_report_gemma4_e4b.md
+│   └── benchmark_report_smolvlm2_2b.md
 │
 ├── results/
-│   └── gemma4_e4b_realworldqa/
+│   ├── gemma4_e4b_realworldqa/
+│   │   ├── benchmark_results.csv
+│   │   └── benchmark_results.jsonl
+│   │
+│   └── smolvlm2_2b_realworldqa/
 │       ├── benchmark_results.csv
 │       └── benchmark_results.jsonl
 │
@@ -173,6 +207,7 @@ Qwen3-VL-RealWorldQA-Benchmark/
 - Accuracy is calculated using the project's answer-matching evaluation logic.
 - Inference times depend on the local hardware, model configuration and runtime conditions.
 - The results should be interpreted as experimental local evaluations rather than official benchmark scores.
+- Model-specific evaluation scripts and configurations may differ between experiments.
 
 ## 7. Future Work
 
@@ -181,6 +216,7 @@ Qwen3-VL-RealWorldQA-Benchmark/
 - Analyse incorrect predictions and common visual reasoning failures.
 - Explore model performance under different inference configurations.
 - Continue expanding the benchmark results and documentation.
+- Consolidate all experiments into a comparative benchmark analysis.
 
 ---
 
