@@ -18,3 +18,16 @@ dataset/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# RoadWatch runtime data and generated files
+roadwatch_dashboard/**/__pycache__/
+roadwatch_dashboard/**/*.pyc
+roadwatch_dashboard/**/data/
+roadwatch_dashboard/**/outputs/
+roadwatch_dashboard/**/*.db
+roadwatch_dashboard/**/*.sqlite
+roadwatch_dashboard/**/*.sqlite3
+roadwatch_dashboard/**/*.csv
+
+# Logs
+*.log
